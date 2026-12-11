@@ -1,0 +1,129 @@
+/* ---------- Prototype banner (components/banner.js) ---------- */
+.banner {
+  background: var(--caution);
+  color: var(--ink);
+  padding: 8px var(--gutter);
+  text-align: center;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.35;
+}
+.banner strong { font-weight: 700; }
+
+/* ---------- Brand wordmark (components/brand.js) ---------- */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  text-decoration: none;
+}
+.brand__mark { color: var(--flood); }
+.brand__sub { font-weight: 500; }
+.brand--sm { font-size: 1.4rem; }
+.brand--light { color: var(--night-text); }
+.brand--light .brand__mark { color: var(--runoff); }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 1.5px solid transparent;
+  border-radius: var(--r-sm);
+  font-weight: 600;
+  font-size: var(--text-md);
+  line-line: 1.1;
+  text-decoration: none;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.btn--primary { background: var(--flood); color: #fff; }
+.btn--primary:hover { background: var(--flood-deep); }
+.btn--outline { background: var(--panel); border-color: var(--line-strong); color: var(--ink); }
+.btn--outline:hover { border-color: var(--ink); }
+.btn--block { width: 100%; }
+.btn--sm { min-height: 38px; padding: 0 12px; font-size: var(--text-sm); }
+
+/* Plain text button (nav links, back links) */
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 10px;
+  background: none;
+  border: 0;
+  border-radius: var(--r-sm);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.link-btn:hover { color: var(--ink); background: rgba(13, 27, 38, 0.06); }
+
+/* ---------- Form fields ---------- */
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field__label { font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); }
+.field__hint { font-weight: 400; color: var(--ink-3); }
+
+.input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.input:hover { border-color: var(--ink-3); }
+.input:focus { outline: none; border-color: var(--flood); box-shadow: 0 0 0 3px var(--flood-ring); }
+.input::placeholder { color: var(--ink-3); opacity: 1; }
+
+select.input {
+  appearance: none;
+  padding-right: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%233F4F5B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* ---------- Gauge card ---------- */
+.gauge-card {
+  position: sticky;
+  top: 88px;
+  padding: clamp(18px, 3vw, 28px);
+  background: var(--night);
+  color: var(--night-text);
+  border-radius: var(--r-lg);
+}
+.gauge-card__read { display: flex; align-items: baseline; gap: 8px; }
+.gauge-card__num {
+  font-family: var(--font-display);
+  font-size: clamp(4.5rem, 9vw, 7rem);
+  font-weight: 700;
+  line-height: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+.gauge-card__unit { font-family: var(--font-display); font-size: 2rem; font-weight: 600; color: var(--night-muted); }
+.gauge-card__where { margin-top: 10px; color: var(--night-muted); }
+.gauge-card__where strong { color: var(--night-text); font-weight: 600; }
+.gauge-card__body {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: minmax(140px, 0.9fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+.gauge-card__note { margin-top: 16px; color: var(--night-muted); font-size: var(--text-sm); }
+
+/* ---------- Sections ---------- */
+.section { padding-block: clamp(40px, 6vw, 72px); border-top: 1px solid var(--line); }
+.section__head { max-width: 56ch; margin-bottom: 32px; }
+.section__title { font-family: var(--font-display); font-size: clamp(2rem, 4.5vw, 2.75rem); font-weight: 700; line-height: 1.02; }
+.section__lede { margin-top: 10px; color: var(--ink-2); }

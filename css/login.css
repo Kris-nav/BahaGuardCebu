@@ -1,0 +1,63 @@
+/* Login view (js/views/loginView.js) */
+.login {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 0;
+}
+
+.login__aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  padding: clamp(24px, 5vw, 64px);
+  background: var(--night);
+  color: var(--night-text);
+}
+.login__claim {
+  max-width: 14ch;
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 6vw, 5rem);
+  font-weight: 700;
+  line-height: 0.98;
+}
+.login__lede {
+  max-width: 38ch;
+  margin-top: 16px;
+  color: var(--night-muted);
+  font-size: var(--text-lg);
+}
+.login__zones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  color: var(--night-muted);
+  font-size: var(--text-sm);
+}
+
+.login__main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(24px, 5vw, 64px) var(--gutter);
+}
+.login__form { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 18px; }
+.login__title { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 700; line-height: 1.1; }
+.login__note { color: var(--ink-3); font-size: var(--text-sm); }
+.login__or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+.login__or::before, .login__or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+@media (max-width: 820px) {
+  .login { grid-template-columns: 1fr; }
+  .login__aside { gap: 20px; padding-block: 24px; }
+  .login__claim { font-size: 2.6rem; max-width: none; }
+  .login__lede { display: none; }
+  .login__zones { display: none; }
+}

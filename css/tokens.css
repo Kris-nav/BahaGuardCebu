@@ -1,0 +1,53 @@
+/* Design tokens. Change a value here and it changes everywhere.
+   Look: light "concrete" paper so it reads outdoors on a phone, a deep ink for text,
+   road-sign yellow for warnings, and water blue only where there is water. */
+:root {
+  /* Surfaces and text */
+  --paper: #F1F4F5;
+  --panel: #FFFFFF;
+  --ink: #0D1B26;
+  --ink-2: #3F4F5B;
+  --ink-3: #5B6A76;           /* 5.5:1 on white */
+  --line: #DCE3E7;
+  --line-strong: #B9C6CE;
+
+  /* Water */
+  --flood: #0A66C2;
+  --flood-deep: #073F7C;
+  --flood-soft: #DCEBFA;
+  --flood-ring: rgba(10, 102, 194, 0.28);
+  --runoff: #5BB4F5;
+
+  /* Status */
+  --safe: #14794A;
+  --safe-soft: #DFF3E8;
+  --caution: #F2B01E;
+  --caution-ink: #8A5A00;
+  --caution-soft: #FDF0CF;
+  --danger: #D13A1E;
+  --danger-soft: #FBE4DE;
+
+  /* Dark card (gauge, footer) */
+  --night: #0D1B26;
+  --night-2: #16293A;
+  --night-text: #F1F4F5;
+  --night-muted: #9FB3C1;
+
+  /* Type */
+  --font-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: clamp(2.5rem, 6.2vw, 4.25rem);
+
+  /* Space and shape */
+  --gutter: clamp(16px, 4vw, 32px);
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+
+  --banner-h: 0px;
+}
+*, *::before, *::after { box-sizing: border-box; }

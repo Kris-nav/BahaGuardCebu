@@ -1,0 +1,95 @@
+/* Home view (js/views/homeView.js) and its components */
+
+/* ---------- Site header (components/siteHeader.js) ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+}
+.site-header__nav { display: flex; align-items: center; gap: 4px; }
+.site-header__user { display: flex; align-items: center; gap: 8px; }
+.site-header__hello { color: var(--ink-2); font-size: var(--text-sm); font-weight: 500; }
+
+/* ---------- Hero ---------- */
+.hero { padding-block: clamp(32px, 6vw, 72px); }
+.hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: start;
+}
+.hero__title {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.005em;
+  max-width: 14ch;
+}
+.hero__lede {
+  margin-top: 16px;
+  max-width: 46ch;
+  font-size: var(--text-lg);
+  color: var(--ink-2);
+}
+
+/* ---------- Check form ---------- */
+.check-form {
+  margin-top: 32px;
+  padding: clamp(18px, 3vw, 28px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.check-form__title { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 700; line-height: 1.1; }
+.check-form__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.check-form__wide { grid-column: 1 / -1; }
+.check-form__note { color: var(--ink-3); font-size: var(--text-sm); }
+
+/* ---------- Gauge card ---------- */
+.gauge-card {
+  position: sticky;
+  top: 88px;
+  padding: clamp(18px, 3vw, 28px);
+  background: var(--night);
+  color: var(--night-text);
+  border-radius: var(--r-lg);
+}
+.gauge-card__read { display: flex; align-items: baseline; gap: 8px; }
+.gauge-card__num {
+  font-family: var(--font-display);
+  font-size: clamp(4.5rem, 9vw, 7rem);
+  font-weight: 700;
+  line-height: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+.gauge-card__unit { font-family: var(--font-display); font-size: 2rem; font-weight: 600; color: var(--night-muted); }
+.gauge-card__where { margin-top: 10px; color: var(--night-muted); }
+.gauge-card__where strong { color: var(--night-text); font-weight: 600; }
+.gauge-card__body {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: minmax(140px, 0.9fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+.gauge-card__note { margin-top: 16px; color: var(--night-muted); font-size: var(--text-sm); }
+
+/* ---------- Sections ---------- */
+.section { padding-block: clamp(40px, 6vw, 72px); border-top: 1px solid var(--line); }
+.section__head { max-width: 56ch; margin-bottom: 32px; }
+.section__title { font-family: var(--font-display); font-size: clamp(2rem, 4.5vw, 2.75rem); font-weight: 700; line-height: 1.02; }
+.section__lede { margin-top: 10px; color: var(--ink-2); }
