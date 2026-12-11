@@ -1,0 +1,160 @@
+/* Home view (js/views/homeView.js) and its components */
+
+/* ---------- Site header (components/siteHeader.js) ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+}
+.site-header__nav { display: flex; align-items: center; gap: 4px; }
+.site-header__user { display: flex; align-items: center; gap: 8px; }
+.site-header__hello { color: var(--ink-2); font-size: var(--text-sm); font-weight: 500; }
+
+/* ---------- Hero ---------- */
+.hero { padding-block: clamp(32px, 6vw, 72px); }
+.hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: start;
+}
+.hero__title {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.005em;
+  max-width: 14ch;
+}
+.hero__lede {
+  margin-top: 16px;
+  max-width: 46ch;
+  font-size: var(--text-lg);
+  color: var(--ink-2);
+}
+
+.check-form {
+  margin-top: 32px;
+  padding: clamp(18px, 3vw, 28px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.check-form__title { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 700; line-height: 1.1; }
+.check-form__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.check-form__wide { grid-column: 1 / -1; }
+.check-form__note { color: var(--ink-3); font-size: var(--text-sm); }
+
+/* ---------- Gauge card ---------- */
+.gauge-card {
+  position: sticky;
+  top: 88px;
+  padding: clamp(18px, 3vw, 28px);
+  background: var(--night);
+  color: var(--night-text);
+  border-radius: var(--r-lg);
+}
+.gauge-card__read { display: flex; align-items: baseline; gap: 8px; }
+.gauge-card__num {
+  font-family: var(--font-display);
+  font-size: clamp(4.5rem, 9vw, 7rem);
+  font-weight: 700;
+  line-height: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+.gauge-card__unit { font-family: var(--font-display); font-size: 2rem; font-weight: 600; color: var(--night-muted); }
+.gauge-card__where { margin-top: 10px; color: var(--night-muted); }
+.gauge-card__where strong { color: var(--night-text); font-weight: 600; }
+.gauge-card__body {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: minmax(140px, 0.9fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+.gauge-card__note { margin-top: 16px; color: var(--night-muted); font-size: var(--text-sm); }
+
+/* ---------- Sections ---------- */
+.section { padding-block: clamp(40px, 6vw, 72px); border-top: 1px solid var(--line); scroll-margin-top: 64px; }
+.section__head { max-width: 56ch; margin-bottom: 32px; }
+.section__title { font-family: var(--font-display); font-size: clamp(2rem, 4.5vw, 2.75rem); font-weight: 700; line-height: 1.02; }
+.section__lede { margin-top: 10px; color: var(--ink-2); }
+
+/* ---------- How it works rail (components/howItWorks.js) ---------- */
+.rail { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; counter-reset: step; }
+.rail__step { position: relative; padding-top: 52px; }
+.rail__step::before {
+  counter-increment: step;
+  content: counter(step);
+  position: absolute;
+  top: 0; left: 0;
+  width: 40px; height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.rail__step::after {
+  content: '';
+  position: absolute;
+  top: 19px; left: 52px; right: -20px;
+  height: 2px;
+  background: var(--line-strong);
+}
+.rail__step:last-child::after { display: none; }
+.rail__title { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 700; line-height: 1.1; }
+.rail__text { margin-top: 8px; color: var(--ink-2); max-width: 38ch; }
+
+/* ---------- Zone list (components/zoneList.js) ---------- */
+.zones { border-top: 2px solid var(--ink); }
+.zones__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 1.2fr) auto;
+  gap: 8px 32px;
+  align-items: center;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+.zones__name { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 700; line-height: 1.05; }
+.zones__label { display: block; font-size: var(--text-sm); font-weight: 600; color: var(--ink-3); }
+.zones__text { color: var(--ink-2); }
+
+/* ---------- Footer (components/footer.js) ---------- */
+.site-footer { margin-top: auto; background: var(--night); color: var(--night-muted); }
+.site-footer__inner { padding-block: 32px; display: grid; gap: 12px; max-width: 70ch; }
+.site-footer a { color: var(--night-text); }
+
+@media (max-width: 960px) {
+  .hero__grid { grid-template-columns: 1fr; }
+  .gauge-card { position: static; }
+  .hero__title { max-width: none; }
+  .rail { grid-template-columns: 1fr; gap: 28px; }
+  .rail__step::after { display: none; }
+  .zones__row { grid-template-columns: 1fr; gap: 6px; }
+  .zones__row .btn { justify-self: start; margin-top: 8px; }
+}
+@media (max-width: 560px) {
+  .check-form__grid { grid-template-columns: 1fr; }
+  .site-header__hello { display: none; }
+  .site-header__nav { display: none; }
+  /* Stack the gauge above the vehicle list so neither is squeezed */
+  .gauge-card__body { grid-template-columns: 1fr; gap: 12px; }
+  .gauge-card__staff { max-width: 250px; width: 100%; margin-inline: auto; }
+}

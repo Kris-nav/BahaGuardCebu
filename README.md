@@ -1,84 +1,117 @@
 # BahaGuard Cebu
 
-**Central Cebu City Road-Level Flood Visualization & Safe Rerouting**
+**Road-level flood check and safe rerouting for Central Cebu City.**
 
-A zero-cost web application that helps residents, commuters, motorcycle riders, and car drivers in Central Cebu City check automated, road-specific flood outcomes for any specific time today before traveling or deciding whether to evacuate.
+Pick your area, the hour and how you are travelling. BahaGuard shows how deep the water gets on each road, whether your vehicle can get through, and where to go instead.
+
+> **Prototype.** Rainfall is simulated, road lines are hand-placed approximations, and the depth formula is a rule of thumb. It is not an official warning. For real warnings follow PAGASA and your local disaster risk reduction office.
 
 ## Features
 
-- **Pre-Trip Flood Outcome Check** — Select your zone and time today to see automated flood predictions before leaving
-- **Street-Accurate Visual Awareness** — Dark 3D-tilted map showing only low-lying road corridors in blue (flooded) while elevated streets remain clear
-- **Resident Stay-vs-Evacuate Guidance** — Helps families in flood-prone areas decide whether to stay or relocate to nearest elevated evacuation center
-- **Vehicle Damage Control & Safe Rerouting** — Compares predicted water depth against vehicle wading limits and draws green dry bypass routes
+- **Pre-trip flood check.** Choose an area and a time today to see which roads go under.
+- **Depth on the road.** Flooded roads turn blue by depth with the number on them. Dry roads we watch are drawn as dotted grey lines.
+- **Vehicle check.** Depth is compared with what a motorcycle, car, SUV or a person on foot can handle.
+- **Safe detour and safe ground.** If your spot is too deep, a green detour is drawn and the nearest elevated safe ground is one click away.
+- **Stay or go guidance** for people on foot, based on depth.
 
-## Covered Zones (Central Cebu City)
+## Run it
 
-| Zone | Flood-Prone Roads Monitored | Safe Zone / Bypass |
-|------|----------------------------|-------------------|
-| **Fuente Osmeña & Jones Ave** | Osmeña Blvd approaches to Fuente Circle, Gen. Maxilom Ave low pocket | Fuente Osmeña Elevated Inner Circle & Don Gil Garcia St. |
-| **Colon Street & Downtown** | Colon St. (Osmeña Blvd to Mabini St.), Leon Kilat St. | USC Main Elevated Grounds (P. Del Rosario St.) |
-| **Capitol Site** | Lower Escario St. creek bridge approach | Cebu Provincial Capitol Elevated Grounds & upper M. Velez St. |
-| **Guadalupe** | V. Rama Ave (Guadalupe River low stretch) | Guadalupe Barangay Sports Complex & upper Banawa roads |
+1. Download or clone the repo.
+2. Double-click `index.html`. It opens in any modern browser. No build step and no API keys.
 
-## Tech Stack
+You need to be online for the map tiles. Leaflet, fonts and icons are included in the repo.
 
-- **Frontend**: Vanilla HTML5/JS + Tailwind CSS (via CDN)
-- **Mapping**: Leaflet.js with CARTO Dark Matter tiles
-- **Icons**: Lucide Icons
-- **Deployment**: Free hosting on Vercel or Netlify (static files)
-- **Future Backend**: Supabase (PostgreSQL + PostGIS), Open-Meteo API, OpenRouteService API
-
-## Running Locally
-
-1. Save `index.html` to your computer
-2. Open it directly in any modern browser (Chrome, Edge, Firefox, Brave)
-3. No build step, no API keys required for the prototype
-
-## Project Structure
+## Project structure
 
 ```
 BahaGuardCebu/
-├── index.html          # Complete single-file application
-└── README.md           # This file
+├── index.html                 Page shell: loads the CSS and JS below
+├── assets/
+│   ├── favicon.svg
+│   ├── fonts/                 Barlow and Barlow Condensed (OFL)
+│   └── vendor/leaflet/        Leaflet 1.9.4 (BSD-2)
+├── css/
+│   ├── fonts.css  tokens.css  base.css      Fonts, design tokens (colours, type, spacing), reset
+│   ├── components.css                       Buttons, fields, gauge, verdict, banner
+│   ├── login.css  home.css  dashboard.css   One file per screen
+│   └── map.css                              Map overlays, labels, pins
+└── js/
+    ├── config.js              Settings (rain source, map bounds, depth bands)
+    ├── main.js                Start-up
+    ├── data/
+    │   ├── zones.js           The four areas: roads, detours, safe ground
+    │   ├── vehicles.js        Wading limits per vehicle
+    │   └── rain-slots.js      Simulated rainfall for four times of day
+    ├── core/
+    │   ├── weather.js         Where rainfall comes from (swap this in Phase 2)
+    │   ├── flood.js           Depth formula, severity bands, verdicts
+    │   ├── spots.js           Turns a tap or a road into "the place being checked"
+    │   ├── geo.js  dom.js  store.js  router.js
+    ├── components/            Small reusable pieces: banner, brand, gauge, verdict,
+    │                          site header, how-it-works, zone list, footer, icons
+    └── views/
+        ├── loginView.js  homeView.js  dashboardView.js   The three screens
+        └── mapView.js                                    The Leaflet map
 ```
 
-## User Flow
+The scripts are plain `<script>` files, not ES modules, so the site still works when opened straight from disk. Order matters: `index.html` loads each file after the ones it depends on.
 
-1. **Login Page** → Enter credentials
-2. **Home Page** → Fill in name, contact, zone, street, time today, vehicle type
-3. **Interactive Map** → View 3D-tilted flood map with blue overlays, click streets for details, follow green detours
+## User flow
 
-## Flood Prediction Logic
+1. **Sign in** (prototype: any details work, or continue as guest).
+2. **Home**: pick area, time and vehicle. A live gauge previews the depth.
+3. **Map**: a side panel gives the depth, the verdict and the roads in the area. Tap a road, or anywhere on the map, to check it.
 
-Rule-based risk matrix combining:
-1. **Static Hazard Level** — From official flood hazard maps (road susceptibility)
-2. **Accumulated Rainfall** — Hourly intensity + prior 3-hour cumulative from weather API
-3. **Road-Depth Formula**:
-   ```
-   Road Depth (cm) = (Hourly Rain × 1.4 + Prior 3h Rain × 0.4) × Road Susceptibility
-   ```
+## How depth is calculated
 
-**Risk Levels:**
-- **Green/Clear** (≤10 cm) — Safe
-- **Yellow/Light Blue** (11–25 cm) — Caution
-- **Red/Deep Blue** (26–50+ cm) — Danger / Evacuate
+```
+depth (cm) = (rain this hour x 1.4 + rain in the previous 3 hours x 0.4) x road susceptibility
+```
 
-## Vehicle Safety Limits
+| Depth | Meaning |
+|-------|---------|
+| 10 cm or less | Clear |
+| 11 to 25 cm | Runoff, go with care |
+| 26 to 50 cm | Flooded |
+| Over 50 cm | Deep |
 
-| Vehicle | Max Safe Depth | Risk Components |
-|---------|---------------|-----------------|
-| Motorcycle | 15 cm | Exhaust pipe & air intake |
-| Sedan / Car | 25 cm | Door seals & floor electronics |
-| SUV / Pickup | 50 cm | Differential & front intake |
-| On Foot | 15 cm | Walking safety & open drains |
+Road susceptibility values are estimates, not official hazard values.
 
-## Development Phases
+## Wading limits
 
-- **Phase 1** ✅ — Auth & Map (prototype complete)
-- **Phase 2** — Live Weather Integration (Open-Meteo API)
-- **Phase 3** — Flood Overlay & Logic (UP NOAH / OSM GeoJSON → PostGIS)
-- **Phase 4** — Vehicle Rerouting & Geocoding (Photon/Nominatim + OpenRouteService)
+| Vehicle | Max depth | What is at risk |
+|---------|-----------|-----------------|
+| Motorcycle | 15 cm | Exhaust pipe and air intake |
+| Sedan / car | 25 cm | Door seals and floor electronics |
+| SUV / pickup | 50 cm | Differential and front intake |
+| On foot | 15 cm | Footing and safety around open drains |
+
+## Areas covered
+
+| Area | Roads we watch | Safe ground |
+|------|----------------|-------------|
+| Fuente Osmeña & Jones Ave | Osmeña Blvd approaches to Fuente Circle, Gen. Maxilom Ave low pocket | Fuente Osmeña inner circle and Don Gil Garcia St. |
+| Colon Street & Downtown | Colon St. (Osmeña Blvd to Mabini St.), Leon Kilat St. | USC Main grounds on P. Del Rosario St. |
+| Capitol Site & Escario | Lower Escario St. creek bridge approach | Cebu Provincial Capitol grounds and upper M. Velez St. |
+| Guadalupe & V. Rama Ave | V. Rama Ave, Guadalupe River low stretch | Guadalupe Barangay Sports Complex and upper Banawa roads |
+
+## Known limits
+
+- Rainfall is simulated (four fixed times of day).
+- Road lines are short hand-placed pieces and may not sit exactly on the real roads. The detours are straight-line sketches, not routed paths.
+- The map is flat. The earlier tilted 3D look was removed because tilting the whole page broke tap accuracy.
+
+## Roadmap
+
+- **Phase 1** (done): login, home, map, rebuilt as separate files.
+- **Phase 2**: live hourly rainfall from Open-Meteo. See `docs/PHASE2_PROMPT.md`.
+- **Phase 3**: real flood-hazard data (UP NOAH) and real road geometry (OpenStreetMap).
+- **Phase 4**: routed detours (OpenRouteService) and street search (Photon or Nominatim).
+
+## Credits
+
+Map data © OpenStreetMap contributors, tiles © CARTO. Map library Leaflet. Icons from Lucide (ISC). Fonts Barlow and Barlow Condensed (SIL OFL).
 
 ## License
 
-MIT License — Free for community use and adaptation.
+MIT. Free for community use and adaptation.
