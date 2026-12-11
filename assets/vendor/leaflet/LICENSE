@@ -1,0 +1,3 @@
+Leaflet 1.9.4 — Copyright (c) Vladimir Agafonkin <vladimir@furfur.ru>
+MIT License. Full text: https://github.com/Leaflet/Leaflet/blob/main/LICENSE
+This project loads Leaflet from the unpkg CDN; no copy is vendored in this repo.

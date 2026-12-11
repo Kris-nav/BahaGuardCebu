@@ -68,9 +68,12 @@
       '<div class="gauge-card__where">at ' + esc(BG.store.get().place || 'this location') + '</div>' +
     '</div>' +
     staffSVG();
-    return { el: el, setDepth: setDepth, setLimit: setLimit };
+      return { el: el, setDepth: setDepth, setLimit: setLimit, setPlace: setPlace };
   };
-
+    function setPlace(name) {
+    var where = this.el.querySelector('.gauge-card__where');
+    if (where) where.textContent = 'at ' + (name || 'this location');
+  }
   function setDepth(cm) {
     var el = this.el;
     var num = el.querySelector('#gauge-num');

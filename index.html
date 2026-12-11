@@ -8,8 +8,8 @@
   <meta name="theme-color" content="#0D1B26">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 
-  <!-- Third-party CSS (vendored, no CDN) -->
-  <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
+  <!-- Leaflet 1.9.4 (MIT) from CDN. Add integrity hashes before production. -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
   <!-- App CSS: tokens first, then base, shared components, then one file per view -->
   <link rel="stylesheet" href="css/fonts.css">
@@ -35,8 +35,7 @@
     <p style="padding:24px">BahaGuard Cebu needs JavaScript to draw the flood map.</p>
   </noscript>
 
-  <!-- Third-party JS (vendored) -->
-  <script src="assets/vendor/leaflet/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <!-- App JS. Classic scripts (not ES modules) so the page also works when you
        double-click index.html. Order matters: each file only uses what is above it. -->

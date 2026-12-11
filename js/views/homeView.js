@@ -2,136 +2,140 @@
   'use strict';
   var C = BG.components = BG.components || {};
   var esc = BG.dom.esc;
-  var $ = BG.dom.qs;
-  var $$ = BG.dom.qsa;
+  var byId = function (id) { return document.getElementById(id); };
+
+  function gaugeHTML() {
+    var staff = C.createStaff();
+    return '<div id="gauge-slot"></div>';
+  }
 
   function show() {
     var store = BG.store.get();
-    var view = $('view-home');
+    var view = byId('view-home');
     if (!view) return;
 
-    view.hidden = false;
     view.innerHTML =
-      '<section id="view-home" class="home">' +
-        C.siteHeader(store.user) +
-        '<main class="container">' +
-          '<div class="hero">' +
-            '<div class="hero__grid">' +
-              '<div>' +
-                C.brand() +
-                '<h1 class="hero__title">Know Which Cebu Streets Will Flood <span class="text-sky-400">Before You Leave.</span></h1>' +
-                '<p class="hero__lede">BahaGuard Cebu combines today\'s hourly rainfall with street-level drainage elevation across <strong>Capitol Site, Guadalupe, Fuente Osmeña, and Colon Street</strong>—highlighting exact flooded road lanes in blue and showing safe green detours for riders and drivers.</p>' +
-              '</div>' +
-              '<div class="check-form" id="check-form">' +
-                '<h2 class="check-form__title">Check Your Area &amp; Route Today</h2>' +
-                '<form>' +
-                  '<div class="check-form__grid">' +
-                    '<div>' +
-                      '<div class="field">' +
-                        '<label class="field__label" for="zoneSelect">Area / Zone</label>' +
-                        '<select class="input" id="zoneSelect">' +
-                        BG.data.zones.map(function (z) {
-                          var sel = z.id === store.zoneId ? 'selected' : '';
-                          return '<option value="' + z.id + '" ' + sel + '>' + z.short + '</option>';
-                        }).join('') +
-                        '</select>' +
-                      '</div>' +
-                    '</div>' +
-                    '<div>' +
-                      '<div class="field">' +
-                        '<label class="field__label" for="vehicleSelect">Vehicle / Mode of Travel</label>' +
-                        '<select class="input" id="vehicleSelect">' +
-                        BG.data.vehicles.map(function (v) {
-                          var sel = v.id === store.vehicleId ? 'selected' : '';
-                          return '<option value="' + v.id + '" ' + sel + '>' + v.label + '</option>';
-                        }).join('') +
-                        '</select>' +
-                      '</div>' +
-                    '</div>' +
-                  '</div>' +
-                  '<div class="check-form__wide">' +
-                    '<label class="field__label" for="timeSelect">Time Today</label>' +
-                    '<select class="input" id="timeSelect">' +
-                    BG.weather.slots().map(function (s) {
-                      var sel = s.value === store.time ? 'selected' : '';
-                      return '<option value="' + s.value + '" ' + sel + '>' + s.display + '</option>';
-                    }).join('') +
-                    '</select>' +
-                  '</label>' +
+      C.siteHeader(store.user) +
+      '<main class="container">' +
+        '<div class="hero"><div class="hero__grid">' +
+          '<div>' +
+            '<h1 class="hero__title">Know Which Cebu Streets Will Flood Before You Leave.</h1>' +
+            '<p class="hero__lede">BahaGuard Cebu links today’s hourly rain with street-level hazard across <strong>Capitol Site, Guadalupe, Fuente Osmeña, and Colon Street</strong> — painting only the low roads blue, keeping higher parallel streets clear, and drawing a green dry bypass when your vehicle limit is exceeded.</p>' +
+            '<div id="home-verdict"></div>' +
+          '</div>' +
+          '<div class="check-form" id="check-form">' +
+            '<h2 class="check-form__title">Check Your Area &amp; Route Today</h2>' +
+            '<p class="check-form__note">Simulated rainfall. Not an official warning.</p>' +
+            '<form id="checkForm">' +
+              '<div class="check-form__grid">' +
+                '<div class="field">' +
+                  '<label class="field__label" for="zoneSelect">Area / Zone</label>' +
+                  '<select class="input" id="zoneSelect">' +
+                  BG.data.zones.map(function (z) {
+                    return '<option value="' + esc(z.id) + '"' + (z.id === store.zoneId ? ' selected' : '') + '>' + esc(z.name) + '</option>';
+                  }).join('') +
+                  '</select>' +
                 '</div>' +
-                '<button type="submit" class="btn btn--primary btn--block" id="showMapBtn">' +
-                  BG.icon('map', 16) + '<span>Show Map</span>' +
-                '</button>' +
-                '<p class="check-form__note">Select your zone, vehicle, and time to see flood predictions.</p>' +
-              '</form>' +
-            '</div>' +
+                '<div class="field">' +
+                  '<label class="field__label" for="vehicleSelect">Vehicle / Mode of Travel</label>' +
+                  '<select class="input" id="vehicleSelect">' +
+                  BG.data.vehicles.map(function (v) {
+                    return '<option value="' + esc(v.id) + '"' + (v.id === store.vehicleId ? ' selected' : '') + '>' + esc(v.label) + ' (' + v.maxCm + ' cm)</option>';
+                  }).join('') +
+                  '</select>' +
+                '</div>' +
+                '<div class="field check-form__wide">' +
+                  '<label class="field__label" for="timeSelect">Time Today</label>' +
+                  '<select class="input" id="timeSelect">' +
+                  BG.weather.slots().map(function (s) {
+                    return '<option value="' + esc(s.value) + '"' + (s.value === store.time ? ' selected' : '') + '>' + esc(s.display) + ' — ' + esc(s.label) + '</option>';
+                  }).join('') +
+                  '</select>' +
+                '</div>' +
+                '<div class="field check-form__wide">' +
+                  '<label class="field__label" for="placeInput">Specific Street / Landmark <span class="field__hint">(optional)</span></label>' +
+                  '<input type="text" class="input" id="placeInput" placeholder="e.g. Osmeña Blvd near Fuente Circle" value="' + esc(store.place || '') + '">' +
+                '</div>' +
+              '</div>' +
+              '<button type="submit" class="btn btn--primary btn--block">' + BG.icon('arrow-right', 18) + '<span>Show Map</span></button>' +
+            '</form>' +
           '</div>' +
-          '<div class="gauge-card" id="gauge-card"></div>' +
-          '<div class="section" id="how-it-works">' +
-            C.howItWorks() +
-          '</div>' +
-          '<section id="zones">' +
-            C.zoneList() +
-          '</section>' +
-        '</main>' +
-        C.footer() +
-      '</section>';
+        '</div></div>' +
+        '<div id="gauge-slot"></div>' +
+        C.howItWorks() +
+        C.zoneList() +
+      '</main>' +
+      C.footer();
 
-    // Set up event handlers
-    $('zoneSelect').addEventListener('change', function (e) {
-      BG.store.set({ zoneId: e.target.value });
+    function refreshGauge() {
+      var zone = BG.data.zones.filter(function (z) { return z.id === byId('zoneSelect').value; })[0];
+      var veh = BG.data.vehicleById(byId('vehicleSelect').value);
+      var slot = BG.weather.get(byId('timeSelect').value);
+      if (!zone) return;
+      var depth = BG.flood.depthCm(slot, zone.roadCorridors[0].susceptibility);
+      var place = byId('placeInput').value.trim() || zone.defaultStreet;
+      var slotEl = byId('gauge-slot');
+      slotEl.innerHTML = '';
+      var staff = C.createStaff();
+      staff.setDepth(depth);
+      staff.setPlace(place);
+      staff.setLimit(veh.maxCm);
+      slotEl.appendChild(staff.el);
+      byId('home-verdict').innerHTML = C.verdict(BG.flood.assess(depth, veh));
+    }
+
+    ['zoneSelect', 'vehicleSelect', 'timeSelect'].forEach(function (id) {
+      byId(id).addEventListener('change', function () {
+        BG.store.set({ zoneId: byId('zoneSelect').value, vehicleId: byId('vehicleSelect').value, time: byId('timeSelect').value });
+        refreshGauge();
+      });
     });
+    byId('placeInput').addEventListener('input', refreshGauge);
 
-    $('vehicleSelect').addEventListener('change', function (e) {
-      BG.store.set({ vehicleId: e.target.value });
-    });
-
-    $('timeSelect').addEventListener('change', function (e) {
-      BG.store.set({ time: e.target.value });
-    });
-
-    $('showMapBtn').addEventListener('click', function () {
-      var zone = BG.data.zones.find(function (z) { return z.id === store.zoneId; });
-      var veh = BG.data.vehicleById(store.vehicleId);
-      var slot = BG.weather.get(store.time);
+    view.querySelector('#checkForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var zone = BG.data.zones.filter(function (z) { return z.id === byId('zoneSelect').value; })[0];
       var spot = BG.spots.forZone(zone);
-
-      var depth = BG.flood.depthCm(slot, spot.susceptibility);
-      var assessment = BG.flood.assess(depth, veh);
-      var place = $('zoneSelect').options[$('zoneSelect').selectedIndex].text;
-
-      BG.store.set({ hasChecked: true, place: place });
-
-      // Update gauge
-      var gauge = BG.components.createStaff ? BG.components.createStaff() : null;
-      if (gauge) {
-        gauge.setDepth(depth);
-        gauge.setLimit(veh.maxCm);
-        var gaugeEl = $('gauge-card');
-        if (gaugeEl) gaugeEl.innerHTML = '';
-        // Insert gauge
-        var newGauge = gauge.el;
-        if (gaugeEl && gaugeEl.children.length === 0) {
-          gaugeEl.appendChild(newGauge);
-        }
-      }
-
-      // Update verdict
-      var verdictEl = document.getElementById('verdict');
-      if (!verdictEl) {
-        verdictEl = document.createElement('div');
-        verdictEl.id = 'verdict';
-        document.querySelector('.hero').appendChild(verdictEl);
-      }
-      verdictEl.innerHTML = C.verdict(assessment);
-
-      // Go to map view
+      var place = byId('placeInput').value.trim();
+      if (place) spot.name = place + ' (' + spot.name + ')';
+      BG.store.set({
+        hasChecked: true,
+        zoneId: zone.id,
+        vehicleId: byId('vehicleSelect').value,
+        time: byId('timeSelect').value,
+        place: byId('placeInput').value.trim(),
+        spot: spot
+      });
       BG.router.go('map');
     });
+
+    // Zone cards in the list below the form.
+    view.querySelectorAll('[data-action="pick-zone"]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        byId('zoneSelect').value = btn.getAttribute('data-zone');
+        BG.store.set({ zoneId: byId('zoneSelect').value });
+        refreshGauge();
+        byId('check-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+    view.querySelectorAll('[data-action="logout"]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        BG.store.set({ signedIn: false, hasChecked: false });
+        BG.router.go('login');
+      });
+    });
+    view.querySelectorAll('[data-scroll]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        var t = byId(a.getAttribute('data-scroll'));
+        if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); }
+      });
+    });
+
+    refreshGauge();
   }
 
   function hide() {
-    var view = $('view-home');
+    var view = byId('view-home');
     if (view) view.hidden = true;
   }
 

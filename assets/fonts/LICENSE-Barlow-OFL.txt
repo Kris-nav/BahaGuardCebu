@@ -1,0 +1,2 @@
+Barlow and Barlow Condensed are licensed under the SIL Open Font License 1.1.
+The font files themselves are not vendored in this repo yet; see css/fonts.css.

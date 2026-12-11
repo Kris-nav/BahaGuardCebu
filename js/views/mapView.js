@@ -5,10 +5,13 @@
   var WIDTH = { runoff: 8, flooded: 10, deep: 12 };
   var DETOUR_COLOR = '#17A05F';
 
-  var map = null, target = null, layers = {}, lastLatLng = null, container = null;
+  var map = null, target = null, layers = {}, container = null;
+  var byId = function (id) { return document.getElementById(id); };
 
   function syncZoomClass() {
-    container.classList.toggle('map--zoomed-out', map.getZoom() < 16);
+    if (container && map) {
+      container.classList.toggle('map--zoomed-out', map.getZoom() < 16);
+    }
   }
 
   function chip(latlng, text, extraClass) {
@@ -23,8 +26,7 @@
     });
   }
 
-  /** handlers: { onPick(latlng, metersPerPixel), onSafeGround(zoneId) } */
-  function init(el, handlers) {
+  function initMap(el, handlers) {
     if (map) return;
     container = el;
 
@@ -40,7 +42,6 @@
     map.attributionControl.setPrefix(false);
     L.control.zoom({ position: 'topright' }).addTo(map);
 
-    // Light base map so blue flood water stands out and the screen is readable outdoors.
     L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
       subdomains: 'abcd',
       maxZoom: 20,
@@ -70,18 +71,15 @@
     map.on('zoomend', syncZoomClass);
     syncZoomClass();
 
-    // The map must be told when its box changes size (panel opens, phone rotates).
     if (window.ResizeObserver) {
       new ResizeObserver(function () { map.invalidateSize(); }).observe(el);
     }
     el._handlers = handlers;
   }
 
-  /** model: { slot, vehicle, spot, showDetour, needsDetour, activeZoneId } */
-  function render(model) {
+  function renderMap(model) {
     if (!map) return;
-    var handlers = container._handlers;
-    var zone = BG.data.zones.find(function (z) { return z.id === model.activeZoneId; });
+    var zone = BG.views.dashboard.zoneById(model.zoneId) || BG.data.zones[0];
     var veh = BG.data.vehicleById(model.vehicleId);
     var slot = BG.weather.get(model.time);
 
@@ -89,21 +87,25 @@
     layers.detour.clearLayers();
     layers.evac.clearLayers();
 
-    BG.data.zones.forEach(function (zone) {
-      zone.roadCorridors.forEach(function (road) {
+    // Pan map to zone center if zone changed
+    if (zone) {
+      map.panTo(zone.center);
+    }
+
+    // Draw monitored road corridors across all zones
+    BG.data.zones.forEach(function (z) {
+      z.roadCorridors.forEach(function (road) {
         var depth = BG.flood.depthCm(slot, road.susceptibility);
         var sev = BG.flood.severity(depth);
         var style = {};
 
-        if (sev === 'dry') {
-          // no polyline - just a light marker if needed
-        } else if (sev === 'runoff') {
+        if (sev === 'runoff') {
           style.color = COLOR.runoff;
           style.weight = WIDTH.runoff;
         } else if (sev === 'flooded') {
           style.color = COLOR.flooded;
           style.weight = WIDTH.flooded;
-        } else {
+        } else if (sev === 'deep') {
           style.color = COLOR.deep;
           style.weight = WIDTH.deep;
         }
@@ -111,40 +113,174 @@
         if (style.color) {
           L.polyline(road.coords, style).addTo(layers.roads);
           var chipText = Math.round(depth) + ' cm';
-          if (model.needsDetour && depth > veh.maxCm) {
-            // Add depth chip at midpoint
+          if (depth > veh.maxCm) {
             var mid = BG.geo.midpoint(road.coords);
-            var chipMarker = chip(mid, chipText);
-            chipMarker.addTo(layers.roads);
+            chip(mid, chipText).addTo(layers.roads);
           }
         }
       });
+
+      // Draw safe ground pin for each zone
+      if (z.evacCenter) {
+        var evacIcon = L.divIcon({
+          className: '',
+          html: '<div class="evac-pin" title="' + BG.dom.esc(z.evacCenter.name) + '">🛡️</div>',
+          iconSize: [32, 32],
+          iconAnchor: [16, 16]
+        });
+        L.marker(z.evacCenter.coords, { icon: evacIcon })
+          .bindTooltip(z.evacCenter.name, { className: 'evac-tip', direction: 'top' })
+          .addTo(layers.evac);
+      }
     });
 
-    // Detour if needed
-    if (model.needsDetour && model.showDetour) {
-      if (zone && zone.safeDetour) {
-        L.polyline(zone.safeDetour, {
-          color: DETOUR_COLOR,
-          weight: 6,
-          opacity: 0.96,
-          lineCap: 'round',
-          lineJoin: 'round',
-          interactive: false
-        }).addTo(layers.detour);
-      }
+    // Draw dry detour for active zone if unsafe
+    var spot = model.spot || BG.spots.forZone(zone);
+    var spotDepth = BG.flood.depthCm(slot, spot.susceptibility);
+    var isUnsafe = spotDepth > veh.maxCm;
+
+    if (isUnsafe && model.showDetour && zone && zone.safeDetour) {
+      L.polyline(zone.safeDetour, {
+        color: DETOUR_COLOR,
+        weight: 6,
+        opacity: 0.96,
+        lineCap: 'round',
+        lineJoin: 'round',
+        interactive: false
+      }).addTo(layers.detour);
     }
 
-    // Target marker
-    if (model.spot) {
-      target.setLatLng(model.spot.latlng);
-      target.classList.add('is-new');
-      setTimeout(function () { target.classList.remove('is-new'); }, 800);
+    // Move target pin to spot
+    if (spot && target) {
+      target.setLatLng(spot.latlng);
+      var el = target.getElement();
+      if (el) {
+        el.classList.remove('is-new');
+        void el.offsetWidth; // trigger reflow
+        el.classList.add('is-new');
+      }
     }
 
     syncZoomClass();
   }
 
+  function reRender() {
+    var store = BG.store.get();
+    var panelEl = byId('dash-panel');
+    if (panelEl) {
+      panelEl.innerHTML = BG.views.dashboard.panelHTML(store);
+      bindPanelEvents();
+    }
+    renderMap(store);
+  }
+
+  function bindPanelEvents() {
+    var panelEl = byId('dash-panel');
+    if (!panelEl) return;
+
+    // Road row clicks
+    panelEl.querySelectorAll('[data-road]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var roadName = btn.getAttribute('data-road');
+        var store = BG.store.get();
+        var zone = BG.views.dashboard.zoneById(store.zoneId);
+        var road = zone.roadCorridors.filter(function (r) { return r.name === roadName; })[0];
+        if (road) {
+          BG.store.set({ spot: BG.spots.forRoad(zone, road) });
+          reRender();
+        }
+      });
+    });
+
+    // Safe ground button
+    var safeBtn = byId('dash-safe');
+    if (safeBtn) {
+      safeBtn.addEventListener('click', function () {
+        var store = BG.store.get();
+        var zone = BG.views.dashboard.zoneById(store.zoneId);
+        BG.store.set({ spot: BG.spots.forSafeGround(zone) });
+        if (map && zone.evacCenter) {
+          map.panTo(zone.evacCenter.coords);
+        }
+        reRender();
+      });
+    }
+
+    // Detour toggle button
+    var detourBtn = byId('dash-detour');
+    if (detourBtn) {
+      detourBtn.addEventListener('click', function () {
+        var store = BG.store.get();
+        BG.store.set({ showDetour: !store.showDetour });
+        reRender();
+      });
+    }
+  }
+
+  function show() {
+    var view = byId('view-map');
+    if (!view) return;
+
+    var store = BG.store.get();
+    view.hidden = false;
+    view.innerHTML = BG.views.dashboard.renderHTML(store);
+
+    // Initialize Leaflet map
+    var mapEl = byId('map');
+    initMap(mapEl, {
+      onPick: function (latlng, metersPerPixel) {
+        var spot = BG.spots.pick(latlng, metersPerPixel);
+        BG.store.set({ spot: spot, zoneId: spot.zoneId });
+        reRender();
+      }
+    });
+
+    // Topbar back button
+    var backBtn = byId('dash-back');
+    if (backBtn) {
+      backBtn.addEventListener('click', function () {
+        BG.router.go('home');
+      });
+    }
+
+    // Topbar zone chips
+    view.querySelectorAll('[data-zone]').forEach(function (chipBtn) {
+      chipBtn.addEventListener('click', function () {
+        var zoneId = chipBtn.getAttribute('data-zone');
+        var zone = BG.views.dashboard.zoneById(zoneId);
+        BG.store.set({ zoneId: zoneId, spot: BG.spots.forZone(zone) });
+        // Update topbar chips aria-pressed and active class
+        view.querySelectorAll('[data-zone]').forEach(function (b) {
+          var active = b.getAttribute('data-zone') === zoneId;
+          b.setAttribute('aria-pressed', active);
+          b.classList.toggle('chip--active', active);
+        });
+        reRender();
+      });
+    });
+
+    // Topbar time select
+    var timeSel = byId('dash-time');
+    if (timeSel) {
+      timeSel.addEventListener('change', function () {
+        BG.store.set({ time: timeSel.value });
+        reRender();
+      });
+    }
+
+    reRender();
+
+    // Trigger map resize so tiles render properly
+    setTimeout(function () {
+      if (map) map.invalidateSize();
+    }, 100);
+  }
+
+  function hide() {
+    var view = byId('view-map');
+    if (view) view.hidden = true;
+  }
+
   BG.views = BG.views || {};
-  BG.views.map = { init: init, render: render };
+  BG.views.map = { init: initMap, render: renderMap, show: show, hide: hide };
 })(window.BG = window.BG || {});
